@@ -1,0 +1,82 @@
+Este documento detalha o **SEAX Randoff**, a especificação técnica e estratégica para a orquestração e abstração do **SEAX Minimal Terminal OS**. O objetivo é transformar a complexidade de gerenciar diferentes distribuições Linux e ambientes de desenvolvimento em uma interface única, afiada e minimalista.
+
+---
+
+# 🐚 SEAX: Especificação de Abstração e Orquestração
+
+O **SEAX** não é apenas uma distribuição; é uma **camada de inteligência operacional** que reside no terminal. Ele utiliza o conceito de *distro-agnosticism*, onde o sistema operacional subjacente (Debian, Arch, Alpine ou até macOS) torna-se meramente um provedor de kernel e drivers, enquanto a experiência do usuário e as ferramentas de desenvolvimento são orquestradas pelo SEAX.
+
+## 1. O Núcleo de Abstração (The Core)
+
+A filosofia do SEAX é "instalar uma vez, rodar em qualquer lugar". Para isso, abstraímos o gerenciador de pacotes e o ambiente de execução.
+
+### 1.1. SEAX CLI: O Wrapper Universal
+Em vez de lidar com `apt`, `dnf`, `pacman` ou `brew`, o usuário interage exclusivamente com a CLI `seax`.
+* **`seax install <package>`**: Um script inteligente que detecta o gerenciador de pacotes local e mapeia as dependências de sistema necessárias.
+* **`seax sync`**: Sincroniza dotfiles, ferramentas e configurações entre diferentes máquinas via Git/SSH.
+
+### 1.2. Orquestração com `mise` (O Motor)
+O `mise` (antigo `rtx`) é o coração da orquestração do SEAX. Ele substitui a necessidade de gerenciadores de versão específicos (asdf, nvm, rbenv).
+* **Global Toolset**: O arquivo `~/.config/mise/config.toml` define o ecossistema padrão do SEAX (ex: Ruby 3.3+, Node 20+, Go 1.22+, ferramentas SRE como `kubectl` e `terraform`).
+* **Project Context**: O SEAX utiliza o `mise` para ativar automaticamente ambientes de projeto. Ao entrar em um diretório, o SEAX injeta não apenas os binários, mas também variáveis de ambiente e segredos necessários.
+
+---
+
+## 2. Unificação de Shell (Zsh & Bash)
+
+Diferente de outras customizações que focam apenas em um shell, o SEAX busca a **paridade total**.
+
+* **Identidade Visual**: Ambos os shells compartilham o mesmo prompt minimalista (SEAX-Prompt) e esquemas de cores inspirados em monitores de fósforo âmbar/verde dos Macs clássicos.
+* **Shared History & Aliases**: O SEAX mantém um arquivo de histórico unificado e uma lista de aliases centralizada em `~/.config/seax/shell_commons`.
+* **Bootstrap**: O `.zshrc` e o `.bashrc` são reduzidos ao mínimo, servindo apenas como pontos de entrada para o motor SEAX.
+
+---
+
+## 3. Orquestração Remota e SSH
+
+O SEAX trata máquinas remotas como extensões do ambiente local.
+
+* **`seax ssh <host>`**: Um wrapper sobre o SSH que:
+    1.  Verifica se as chaves estão carregadas no `ssh-agent` (integrado ao Bitwarden/GPG).
+    2.  Pode realizar o "bootstrap" de uma instância remota, instalando o `mise` e o perfil SEAX básico com um único comando.
+* **Deploy Estratégico**: Utilização de `mise` em servidores via SSH para garantir que a versão do runtime em produção seja idêntica à de desenvolvimento, abstraindo a distro do servidor (ex: rodar a mesma stack SEAX em um Ubuntu no EC2 ou em um Alpine em um container).
+
+---
+
+## 4. Gestão de Segredos (Digital Self-Defense)
+
+Integrado ao workflow de Carlos, o SEAX prioriza a segurança sem fricção.
+
+* **Integração Bitwarden/GPG**: O SEAX utiliza a CLI do Bitwarden (`bw`) para injetar variáveis de ambiente sob demanda.
+* **Zero-Persistence**: Chaves de API e segredos de produção nunca são escritos em arquivos `.env` planos; eles são injetados na sessão atual via `mise secrets` ou `seax run`.
+
+---
+
+## 5. Implementação Técnica (O Plano de Voo)
+
+### Fase 1: O Bootstrap
+* Desenvolvimento do script `install.sh` que instala: `zsh`, `git`, `mise`, `fzf`, `exa` (ou `eza`) e `bat`.
+* Configuração do `mise` como gerenciador de ferramentas primário.
+
+### Fase 2: A CLI SEAX
+* Criação da CLI (escrita em **Go** para performance e portabilidade ou **Bash** para minimalismo extremo).
+* Implementação do sistema de detecção de distro para o wrapper de pacotes.
+
+### Fase 3: Ecossistema e Cloud
+* Criação de templates `.mise.toml` para stacks específicas (Ruby on Rails, Go Search Indexers).
+* Integração com ferramentas de Observabilidade (New Relic/Redash CLI).
+
+---
+
+## 6. Filosofia de Design (Interface)
+
+O output visual deve seguir a estética capturada nas imagens:
+* **Fonte**: Mono-espaçada de alta legibilidade (estilo *Berkeley Graphics* ou *JetBrains Mono* com efeitos de terminal retrô).
+* **Cores**: Base preta profunda com texto em âmbar (#FFB000) ou verde fósforo (#32CD32).
+* **Minimalismo**: Nenhuma informação desnecessária no prompt. Apenas o contexto essencial (Diretório, Branch Git, Status do Mise).
+
+> **SEAX: Simple. Efficient. Text-Based.**
+> *Cortando a gordura das distribuições, entregando apenas o poder do terminal.*
+
+---
+*Este documento serve como a "Single Source of Truth" para o desenvolvimento do ecossistema SEAX.*
