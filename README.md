@@ -8,9 +8,16 @@ secret injection into one consistent interface.
 
 Status
 ------
-This repository currently holds the product specification and project
-direction. Implementation begins with a bootstrap script and a minimal
-CLI wrapper.
+**Phase 1: Bootstrap** ✓ Complete
+- Bootstrap script (`scripts/install.sh`) for zsh, git, mise, fzf, eza, bat
+- Shell configuration foundation (`.zshrc`, `.bashrc` bootstrap)
+- SEAX config directories and mise integration
+
+**Phase 2: CLI SEAX** 🔧 In Progress
+- Go-based CLI framework (Cobra)
+- Distro detection engine (`internal/distro`)
+- Package manager abstraction (`internal/pm`)
+- Core commands: `install`, `sync`, `ssh`, `info`
 
 Goals
 -----
@@ -30,27 +37,127 @@ Core Components
 - `seax` CLI: A universal wrapper for distro-aware package operations.
 - `mise`: The orchestration engine for tool versions and project context.
 - Shell parity: Minimal bootstrap in `.zshrc` and `.bashrc` with shared
-	configuration in `~/.config/seax`.
+  configuration in `~/.config/seax`.
 - Remote parity: `seax ssh` bootstraps remote nodes with the same toolset.
 
-Roadmap (Draft)
---------------
-1. Bootstrap script: install zsh, git, mise, fzf, eza/exa, bat.
-2. CLI MVP: detect distro, map to native package manager.
-3. Project templates: `.mise.toml` for common stacks.
-4. Observability hooks for SRE tooling.
-
-Getting Started (Planned)
--------------------------
-This section will document the first install command and minimum system
-requirements once the bootstrap script is available.
-
-Quickstart (Planned)
---------------------
-```sh
-curl -fsSL https://example.com/seax/install.sh | sh
+Project Structure
+-----------------
+```
+seax/
+├── scripts/
+│   └── install.sh           # Phase 1: Bootstrap installer
+├── cmd/seax/
+│   ├── main.go              # CLI entrypoint
+│   └── cli/
+│       └── root.go          # Command definitions
+├── internal/
+│   ├── distro/
+│   │   └── distro.go        # OS/distro detection
+│   └── pm/
+│       └── pm.go            # Package manager abstraction
+├── pkg/                     # Future public packages
+├── go.mod                   # Go module definition
+├── Makefile                 # Build automation
+└── project.promt            # Project specification
 ```
 
-License
+Roadmap (Draft)
+---------------
+1. ✓ Bootstrap script: install core tools
+2. 🔧 CLI MVP: distro detection, package wrapping
+3. Project templates: `.mise.toml` for common stacks
+4. Observability hooks for SRE tooling
+5. Remote node bootstrap via `seax ssh`
+
+Getting Started
+===============
+
+Prerequisites
+-------------
+- macOS, Ubuntu/Debian, Arch Linux, or Alpine Linux
+- Bash or Zsh shell
+
+Bootstrap Installation
+----------------------
+```sh
+# Clone the repository
+git clone https://github.com/kvasir-io/seax.git
+cd seax
+
+# Run the bootstrap script (installs core tools)
+./scripts/install.sh
+
+# Restart your shell
+exec zsh
+```
+
+Building the CLI
+----------------
+```sh
+# Build from source
+make build
+
+# Install locally
+make install
+
+# Run in development mode
+make dev
+
+# Show environment info
+make info
+```
+
+Quickstart
+----------
+Once bootstrap is complete:
+
+```sh
+# Check SEAX info
+seax info
+
+# Install a package (distro-agnostic)
+seax install docker
+
+# Sync configuration
+seax sync
+
+# SSH with bootstrap
+seax ssh --bootstrap user@example.com
+```
+
+Development
+===========
+
+Setup Development Environment
+-----------------------------
+```sh
+# Install Go 1.22+
+brew install go  # macOS
+apt-get install golang-go  # Debian/Ubuntu
+
+# Install dependencies
+go mod download
+
+# Build
+make build
+
+# Run tests
+make test
+
+# Format code
+make fmt
+```
+
+Running Tests
+-------------
+```sh
+make test
+```
+
+Linting
 -------
-Mozilla Public License 2.0. See LICENSE.
+```sh
+# Install golangci-lint first
+brew install golangci-lint
+
+make lint
